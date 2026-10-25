@@ -1,4 +1,5 @@
 import datetime
+from types import SimpleNamespace
 from unittest.mock import MagicMock
 import pytest
 from fastapi import HTTPException
@@ -19,7 +20,7 @@ from app.routers.events import (
 
 
 # ==========================================
-# 1. Happy Path Tests
+# 1. Happy Path & Mutant-Killing Search Tests
 # ==========================================
 def test_valid_event_instantiation(sample_event_dict):
     event = EventCreate(**sample_event_dict)
@@ -31,9 +32,37 @@ def test_valid_event_instantiation(sample_event_dict):
 def test_successful_filtering_using_prepopulated_store(prepopulated_event_store):
     filtered_by_loc = filter_events_by_location(prepopulated_event_store, "constantine")
     assert len(filtered_by_loc) == 2
+
     filtered_by_title = filter_events_by_title(prepopulated_event_store, "workshop")
     assert len(filtered_by_title) == 1
     assert filtered_by_title[0]["id"] == 1
+
+
+def test_filter_events_with_objects_kills_mutants():
+    """
+    Kills mutmut_5 in location and title filters
+    by testing with object instances instead of dicts.
+    """
+    event_obj = SimpleNamespace(id=99, title="Cybersecurity Workshop", location="Constantine")
+    
+    # Tests non-dict object branch for location
+    res_loc = filter_events_by_location([event_obj], "constantine")
+    assert len(res_loc) == 1
+    assert res_loc[0].id == 99
+
+    # Tests non-dict object branch for title
+    res_title = filter_events_by_title([event_obj], "workshop")
+    assert len(res_title) == 1
+    assert res_title[0].id == 99
+
+
+def test_search_filter_mutants_mixed_case(prepopulated_event_store):
+    """Mixed-case tests to kill case-insensitivity mutants."""
+    res_loc = filter_events_by_location(prepopulated_event_store, "CONSTANTINE")
+    assert len(res_loc) == 2
+
+    res_title = filter_events_by_title(prepopulated_event_store, "WORKSHOP")
+    assert len(res_title) == 1
 
 
 # ==========================================
@@ -85,7 +114,7 @@ def test_negative_exceeded_capacity_raises_validation_error(sample_event_dict):
 
 
 # ==========================================
-# 4. Mock Endpoint & Database Tests (100% Coverage)
+# 4. Mock Endpoint & Database Tests
 # ==========================================
 def test_create_event_endpoint_mock(sample_event_dict):
     mock_db = MagicMock()
