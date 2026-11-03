@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
 from .database import Base, engine
 from .routers import events, participants, registrations
@@ -10,13 +11,23 @@ app = FastAPI(
     version="1.0.0"
 )
 
+# =======================================================
+# CORS Middleware Configuration (Task 2.1 - Student A)
+# =======================================================
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],  # Permitted origins for development
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 Base.metadata.create_all(bind=engine)
-
 
 app.include_router(events.router)
 app.include_router(participants.router)
 app.include_router(registrations.router)
+
 
 @app.get("/")
 def root():
