@@ -1,0 +1,44 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Event Manager</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 800px; margin: 40px auto; padding: 0 20px; }
+    button { padding: 10px 20px; background: #3b82f6; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 16px; }
+    button:hover { background: #2563eb; }
+    ul { list-style: none; padding: 0; margin-top: 20px; }
+    li { background: #f1f5f9; padding: 12px; margin: 8px 0; border-radius: 6px; border-left: 4px solid #3b82f6; }
+    #status { color: #6b7280; margin-top: 10px; font-style: italic; }
+  </style>
+</head>
+<body>
+  <h1>Event Manager UI</h1>
+  <button onclick="loadEvents()">Fetch Events</button>
+  <p id="status"></p>
+  <ul id="eventList"></ul>
+  <script>
+    async function loadEvents() {
+      const status = document.getElementById('status');
+      const list = document.getElementById('eventList');
+      status.textContent = 'Loading...';
+      list.innerHTML = '';
+      try {
+        const res = await fetch('http://localhost:8000/events/');
+        const events = await res.json();
+        if (events.length === 0) {
+          status.textContent = 'No events found. Add one via http://localhost:8000/docs';
+        } else {
+          status.textContent = events.length + ' event(s) found:';
+          list.innerHTML = events.map(e =>
+            `<li><strong>${e.title || e.name}</strong> — ${e.location || ''} — ${e.date || ''}</li>`
+          ).join('');
+        }
+      } catch (err) {
+        status.textContent = 'Error: ' + err.message;
+        list.innerHTML = '<li style="color:red">Could not connect to backend at localhost:8000</li>';
+      }
+    }
+  </script>
+</body>
+</html>
