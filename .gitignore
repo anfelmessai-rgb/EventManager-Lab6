@@ -13,3 +13,11 @@ events.db
 
 .vscode/
 .idea/
+terraform.tfstate
+*.tfstate.backup
+*.tfvars
+.terraform/
+
+*.exe
+
+*.exe

@@ -11,12 +11,13 @@ app = FastAPI(
     version="1.0.0"
 )
 
+# Step 2: Configure CORS Middleware in Backend API
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=['*'],  # Enables requests from Laptop B's browser
     allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=['*'],
+    allow_headers=['*'],
 )
 
 Base.metadata.create_all(bind=engine)
